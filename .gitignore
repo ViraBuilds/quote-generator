@@ -1,0 +1,16 @@
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Logs and local artifacts
+*.log
+*.tmp
+
+# In case someone drops tooling into the repo later
+node_modules/

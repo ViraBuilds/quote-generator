@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0f766e">
+<title>Quote Generator — free quote maker for freelancers</title>
+<meta name="description" content="Create professional quotes and estimates in your browser. Free, no signup, no backend — your data stays on your device. Print to PDF or share a read-only link.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div class="app-header-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">Q</div>
+      <div>
+        <h1>Quote Generator</h1>
+        <p>Free quote &amp; estimate maker — no signup</p>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Quote actions">
+      <button type="button" id="btnSample" class="btn edit-only">Sample</button>
+      <button type="button" id="btnNew" class="btn edit-only">New</button>
+      <button type="button" id="btnImport" class="btn edit-only">Import</button>
+      <button type="button" id="btnExport" class="btn edit-only">Export</button>
+      <button type="button" id="btnShare" class="btn btn-accent edit-only">Copy share link</button>
+      <button type="button" id="btnPrint" class="btn btn-primary">Print / PDF</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </nav>
+  </div>
+</header>
+
+<p class="save-hint no-print" id="saveHint">Autosaves in this browser only — nothing is sent anywhere.</p>
+
+<section id="roBar" class="ro-bar no-print" hidden>
+  <div class="ro-inner">
+    <p class="ro-text"><strong>Shared quote — read-only.</strong> This page shows the quote data carried inside the link itself. Anyone with the link can read it, so share it only with people meant to see the quote.</p>
+    <div class="ro-actions">
+      <button type="button" id="btnRoPrint" class="btn btn-primary">Print / PDF</button>
+      <button type="button" id="btnRoCopy" class="btn">Copy link</button>
+      <button type="button" id="btnRoEdit" class="btn">Edit a copy</button>
+    </div>
+  </div>
+</section>
+
+<main id="layout" class="layout">
+
+  <section class="editor-col" aria-label="Quote editor">
+
+    <div class="totals-strip no-print" aria-label="Live totals">
+      <div class="ts-item"><span class="ts-label">Subtotal</span><span class="ts-val" id="tsSub">£0.00</span></div>
+      <div class="ts-item"><span class="ts-label">Tax</span><span class="ts-val" id="tsTax">£0.00</span></div>
+      <div class="ts-item ts-total"><span class="ts-label">Total</span><span class="ts-val" id="tsTotal">£0.00</span></div>
+      <div class="ts-item"><span class="ts-label">Due now</span><span class="ts-val" id="tsDep">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Your business</h2>
+      <div class="grid2">
+        <div class="field span2">
+          <label for="bName">Business name</label>
+          <input class="input" id="bName" data-bind="business.name" autocomplete="organization" placeholder="Harbor &amp; Pine Studio">
+        </div>
+        <div class="field">
+          <label for="bEmail">Email</label>
+          <input class="input" id="bEmail" type="email" data-bind="business.email" autocomplete="email" placeholder="you@yourstudio.com">
+        </div>
+        <div class="field">
+          <label for="bPhone">Phone</label>
+          <input class="input" id="bPhone" type="tel" data-bind="business.phone" autocomplete="tel" placeholder="+44 7700 900123">
+        </div>
+        <div class="field span2">
+          <label for="bAddr">Address</label>
+          <textarea class="input" id="bAddr" rows="2" data-bind="business.address" placeholder="Street, city, postcode"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Client</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="cName">Client name</label>
+          <input class="input" id="cName" data-bind="client.name" autocomplete="name" placeholder="Bluebird Coffee Co.">
+        </div>
+        <div class="field">
+          <label for="cEmail">Client email</label>
+          <input class="input" id="cEmail" type="email" data-bind="client.email" autocomplete="email" placeholder="sam@client.com">
+        </div>
+        <div class="field span2">
+          <label for="cAddr">Client address</label>
+          <textarea class="input" id="cAddr" rows="2" data-bind="client.address" placeholder="Street, city, postcode"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quote details</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="qNumber">Quote number</label>
+          <input class="input" id="qNumber" data-bind="meta.number" placeholder="Q-2026-001">
+        </div>
+        <div class="field">
+          <label for="qCurrency">Currency</label>
+          <select class="input" id="qCurrency" data-bind="meta.currency">
+            <option value="GBP">£ — British pound</option>
+            <option value="USD">$ — US dollar</option>
+            <option value="EUR">€ — Euro</option>
+            <option value="JPY">¥ — Japanese yen</option>
+            <option value="INR">₹ — Indian rupee</option>
+            <option value="AUD">A$ — Australian dollar</option>
+            <option value="CAD">C$ — Canadian dollar</option>
+            <option value="CHF">CHF — Swiss franc</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qIssue">Issue date</label>
+          <input class="input" id="qIssue" type="date" data-bind="meta.issueDate">
+        </div>
+        <div class="field">
+          <label for="qValid">Valid until</label>
+          <input class="input" id="qValid" type="date" data-bind="meta.validUntil">
+          <div class="quick">
+            <button type="button" class="btn" id="btnPlus14">+14 days</button>
+            <button type="button" class="btn" id="btnPlus30">+30 days</button>
+          </div>
+          <p class="hint" id="validHint"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head-row">
+        <h2>Line items</h2>
+        <button type="button" id="btnAddItem" class="btn btn-small">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+          Add item
+        </button>
+      </div>
+      <div id="itemRows" aria-label="Line items"></div>
+    </div>
+
+    <div class="card">
+      <h2>Discount, tax &amp; deposit</h2>
+      <div class="grid3">
+        <div class="field">
+          <label for="dValue">Discount</label>
+          <div class="join">
+            <select class="input join-left" id="dType" data-bind="discount.type" aria-label="Discount type">
+              <option value="percent">%</option>
+              <option value="fixed">Amount</option>
+            </select>
+            <input class="input join-mid" id="dValue" data-bind="discount.value" inputmode="decimal" autocomplete="off" placeholder="5">
+            <span class="join-right" id="dUnit" aria-hidden="true">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="qTax">Tax / VAT %</label>
+          <input class="input" id="qTax" data-bind="taxPercent" inputmode="decimal" autocomplete="off" placeholder="20">
+        </div>
+        <div class="field">
+          <label for="qDeposit">Deposit %</label>
+          <input class="input" id="qDeposit" data-bind="depositPercent" inputmode="decimal" autocomplete="off" placeholder="40">
+          <p class="hint">Optional — the client pays this share up front.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Notes &amp; acceptance</h2>
+      <div class="field">
+        <label for="qNotes">Notes / terms</label>
+        <textarea class="input" id="qNotes" rows="4" data-bind="notes" placeholder="Payment terms, timeline, what is and is not included…"></textarea>
+      </div>
+      <div class="field">
+        <label for="qAccept">Acceptance note</label>
+        <textarea class="input" id="qAccept" rows="3" data-bind="acceptNote" placeholder="How the client says yes — e.g. reply to this email"></textarea>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="preview-col" aria-label="Quote preview">
+    <div class="preview-bar no-print">
+      <span class="preview-title">Live preview</span>
+      <span id="validBadge" class="badge" hidden></span>
+    </div>
+    <article class="doc" id="doc" aria-label="Quote document"></article>
+    <p class="print-hint no-print">Printing or saving as PDF hides the editor automatically — only the quote document prints, on A4 with 14–15&nbsp;mm margins.</p>
+  </section>
+
+</main>
+
+<section id="errorView" class="error-wrap" hidden>
+  <div class="error-card">
+    <div class="error-mark" aria-hidden="true">!</div>
+    <h2>This share link looks broken</h2>
+    <p>The link was probably truncated or altered. Quote links carry the whole quote inside them, so every character counts.</p>
+    <p class="muted">Ask the sender for a fresh link, or start a new quote below.</p>
+    <button type="button" id="btnErrorNew" class="btn btn-primary">Start a new quote</button>
+  </div>
+</section>
+
+<footer class="app-foot no-print">
+  Free &amp; open source (MIT) · pairs with <a href="https://github.com/ViraBuilds/invoice-generator" target="_blank" rel="noopener">Invoice Generator</a> — turn an accepted quote into an invoice in one workflow.
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+  <div class="modal-card">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <div class="modal-actions">
+      <button type="button" id="modalCancel" class="btn">Cancel</button>
+      <button type="button" id="modalOk" class="btn btn-primary">Continue</button>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <p style="max-width:600px;margin:40px auto;font-family:sans-serif;font-size:15px;color:#333">
+    Quote Generator needs JavaScript to run. Nothing is downloaded or tracked — it is just a page that does the maths locally in your browser.
+  </p>
+</noscript>
+
+<script src="app.js"></script>
+</body>
+</html>
