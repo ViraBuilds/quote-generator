@@ -4,6 +4,9 @@
 
 Live demo: **https://virabuilds.github.io/quote-generator/**
 
+![Quote Generator live demo](https://api.microlink.io?url=https%3A%2F%2Fvirabuilds.github.io%2Fquote-generator%2F&screenshot=true&meta=false&embed=screenshot.url)
+
+
 ## What it does
 
 Quote Generator builds a clean, professional quote document right in your browser, with all the maths done live: line items, discounts, tax/VAT, deposits and totals. When it looks right, print it or save it as a PDF, or copy a read-only share link to send to your client.
